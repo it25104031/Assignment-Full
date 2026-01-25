@@ -1,9 +1,121 @@
-=== SPYNET PART 2 LOG ===
-System: Game Initialized (Part 2)
+SPYNET LOG START 
+System: Game Initialized (Mode 3)
 Stats: P1 Lives=3 Intel=0 | P2 Lives=3 Intel=0
 Grid Snapshot Saved.
 -----------------
-Turn: Player 1 | Move: Q | Quit Game
+Turn: Player 1 | Move: w | Moved to (0,3)
 Stats: P1 Lives=3 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 2 | Move: a | Moved to (2,0)
+Stats: P1 Lives=3 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 1 | Move: a | Collected Life at (0,2)
+Stats: P1 Lives=4 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 2 | Move: w | Moved to (1,0)
+Stats: P1 Lives=4 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 1 | Move: a | Moved to (0,1)
+Stats: P1 Lives=4 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 2 | Move: s | Moved to (2,0)
+Stats: P1 Lives=4 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 1 | Move: a | Moved to (0,0)
+Stats: P1 Lives=4 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 2 | Move: s | Moved to (3,0)
+Stats: P1 Lives=4 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 1 | Move: s | Moved to (1,0)
+Stats: P1 Lives=4 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 2 | Move: w | Moved to (2,0)
+Stats: P1 Lives=4 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 1 | Move: d | Moved to (1,1)
+Stats: P1 Lives=4 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 2 | Move: d | Moved to (2,1)
+Stats: P1 Lives=4 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 1 | Move: s | Moved to (2,1)
+Stats: P1 Lives=4 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 2 | Move: w | Moved to (1,1)
+Stats: P1 Lives=4 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 1 | Move: s | Collected Life at (3,1)
+Stats: P1 Lives=5 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 2 | Move: a | Moved to (1,0)
+Stats: P1 Lives=5 Intel=0 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 1 | Move: s | Collected Intel at (4,1)
+Stats: P1 Lives=5 Intel=1 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 2 | Move: d | Moved to (1,1)
+Stats: P1 Lives=5 Intel=1 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 1 | Move: d | Collected Intel at (4,2)
+Stats: P1 Lives=5 Intel=2 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 2 | Move: a | Moved to (1,0)
+Stats: P1 Lives=5 Intel=2 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 1 | Move: d | Moved to (4,3)
+Stats: P1 Lives=5 Intel=2 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 2 | Move: s | Moved to (2,0)
+Stats: P1 Lives=5 Intel=2 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 1 | Move: d | Moved to (4,4)
+Stats: P1 Lives=5 Intel=2 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 2 | Move: w | Moved to (1,0)
+Stats: P1 Lives=5 Intel=2 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 1 | Move: w | Moved to (3,4)
+Stats: P1 Lives=5 Intel=2 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 2 | Move: w | Moved to (0,0)
+Stats: P1 Lives=5 Intel=2 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 1 | Move: w | Collected Intel at (2,4)
+Stats: P1 Lives=5 Intel=3 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 2 | Move: d | Moved to (0,1)
+Stats: P1 Lives=5 Intel=3 | P2 Lives=3 Intel=0
+Grid Snapshot Saved.
+-----------------
+Turn: Player 1 | Move: w | Extraction Successful (WIN)
+Stats: P1 Lives=5 Intel=3 | P2 Lives=3 Intel=0
 Grid Snapshot Saved.
 -----------------
