@@ -12,9 +12,12 @@
 #define MODE_SINGLE 1
 #define MODE_P2P 2
 #define MODE_P2E 3
+#define MODE_3P_HUMAN 4   //all human
+#define MODE_3P_AI 5       //Human vs 2 computer
 
 #define PLAYER1_SYMBOL  '@'
 #define PLAYER2_SYMBOL  '&'
+#define PLAYER3_SYMBOL  '$'
 #define WALL_SYMBOL    '#'
 #define INTEL_SYMBOL   'I'
 #define LIFE_SYMBOL    'L'
@@ -22,20 +25,21 @@
 #define EMPTY_SYMBOL   '.'
 
 typedef struct {
-    int id;		// 0 or 1
-    char symbol;	// @ or #
+    int id;		// 0 or 1 or 2
+    char symbol;	// @ or # or $
     int row;
     int col;
     int lives;
     int intel_collected;
     int active;  //active = 1, inactivve = 0
-    int is_human;	//1 = human
+    int is_human;	//1 = human  0=computer
 } Player;
 
 typedef struct {
     char **grid;
     int size;
-    Player players[2];		    // Dynamically allocated 2D grid                 
+    Player players[3];    // Dynamically allocated 2D grid
+    int num_players;
     int total_intel;
     int current_turn;				    //Grid dimension
     int game_over;

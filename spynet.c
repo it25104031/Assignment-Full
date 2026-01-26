@@ -2,25 +2,34 @@
 
 #include "spynet.h"
 
+/* check if game is over or someone dead etc */
 void check_game_status(Game *g) {
-    for (int i = 0; i < 2; i++) {
-        if (g->players[i].active && g->players[i].lives <= 0) {
-            printf(">>> PLAYER %d ELIMINATED (0 Lives) <<<\n", i + 1);
-            g->players[i].active = 0;
+    int active_count = 0;
+    int last_active_id = -1;
+
+    // checking lives and counting active players
+    for (int i = 0; i < g->num_players; i++) {
+        if (g->players[i].active) {
+            if (g->players[i].lives <= 0) {
+                printf(">>> PLAYER %d ELIMINATED (no lives left) <<<\n", i + 1);
+                g->players[i].active = 0;
+            } else {
+                active_count++;
+                last_active_id = i;
+            }
         }
     }
 
+    // win or lose part
     if (g->mode == MODE_SINGLE) {
-        if (!g->players[0].active && g->game_over == 0) {
-            g->game_over = 4;
+        if (active_count == 0 && g->game_over == 0) {
+            g->game_over = 4; // player lost
         }
     } else {
-        if (g->players[0].active && !g->players[1].active) {
-            g->game_over = 1;
-        } else if (!g->players[0].active && g->players[1].active) {
-            g->game_over = 2;
-        } else if (!g->players[0].active && !g->players[1].active) {
-            g->game_over = 3;
+        if (active_count == 1) {
+            g->game_over = last_active_id + 1; // last player win
+        } else if (active_count == 0) {
+            g->game_over = 4; // draw situation
         }
     }
 }
@@ -38,67 +47,92 @@ void allocate_grid(Game *g) {
 void place_items(Game *g) {
     int r, c;
 
-    g->players[0].row = rand() % g->size;
-    g->players[0].col = rand() % g->size;
-
-    if (g->mode != MODE_SINGLE) {
+    // placing players randomly
+    for (int i = 0; i < g->num_players; i++) {
+        int collision;
         do {
+            collision = 0;
             r = rand() % g->size;
             c = rand() % g->size;
-        } while (r == g->players[0].row && c == g->players[0].col);
-        g->players[1].row = r;
-        g->players[1].col = c;
-    } else {
-        g->players[1].row = -1;
-        g->players[1].col = -1;
+
+            for (int j = 0; j < i; j++) {
+                if (r == g->players[j].row && c == g->players[j].col)
+                    collision = 1;
+            }
+        } while (collision);
+
+        g->players[i].row = r;
+        g->players[i].col = c;
     }
 
+    // extraction point
+    int valid_x;
     do {
+        valid_x = 1;
         r = rand() % g->size;
         c = rand() % g->size;
-    } while ((r == g->players[0].row && c == g->players[0].col) ||
-             (g->mode != MODE_SINGLE && r == g->players[1].row && c == g->players[1].col));
+
+        for (int i = 0; i < g->num_players; i++) {
+            if (r == g->players[i].row && c == g->players[i].col)
+                valid_x = 0;
+        }
+    } while (!valid_x);
+
     g->grid[r][c] = EXTRACT_SYMBOL;
 
+    // intel placing
     g->total_intel = 3;
     int placed_intel = 0;
+
     while (placed_intel < g->total_intel) {
         r = rand() % g->size;
         c = rand() % g->size;
 
-        int on_p1 = (r == g->players[0].row && c == g->players[0].col);
-        int on_p2 = (g->mode != MODE_SINGLE && r == g->players[1].row && c == g->players[1].col);
+        int occupied = 0;
+        for (int i = 0; i < g->num_players; i++) {
+            if (r == g->players[i].row && c == g->players[i].col)
+                occupied = 1;
+        }
 
-        if (!on_p1 && !on_p2 && g->grid[r][c] == EMPTY_SYMBOL) {
+        if (!occupied && g->grid[r][c] == EMPTY_SYMBOL) {
             g->grid[r][c] = INTEL_SYMBOL;
             placed_intel++;
         }
     }
 
+    // extra life items
     int placed_lives = 0;
     while (placed_lives < 2) {
         r = rand() % g->size;
         c = rand() % g->size;
 
-        int on_p1 = (r == g->players[0].row && c == g->players[0].col);
-        int on_p2 = (g->mode != MODE_SINGLE && r == g->players[1].row && c == g->players[1].col);
+        int occupied = 0;
+        for (int i = 0; i < g->num_players; i++) {
+            if (r == g->players[i].row && c == g->players[i].col)
+                occupied = 1;
+        }
 
-        if (!on_p1 && !on_p2 && g->grid[r][c] == EMPTY_SYMBOL) {
+        if (!occupied && g->grid[r][c] == EMPTY_SYMBOL) {
             g->grid[r][c] = LIFE_SYMBOL;
             placed_lives++;
         }
     }
 
+    // walls
     int num_walls = (g->size * g->size) * 0.15;
     int placed_walls = 0;
+
     while (placed_walls < num_walls) {
         r = rand() % g->size;
         c = rand() % g->size;
 
-        int on_p1 = (r == g->players[0].row && c == g->players[0].col);
-        int on_p2 = (g->mode != MODE_SINGLE && r == g->players[1].row && c == g->players[1].col);
+        int occupied = 0;
+        for (int i = 0; i < g->num_players; i++) {
+            if (r == g->players[i].row && c == g->players[i].col)
+                occupied = 1;
+        }
 
-        if (!on_p1 && !on_p2 && g->grid[r][c] == EMPTY_SYMBOL) {
+        if (!occupied && g->grid[r][c] == EMPTY_SYMBOL) {
             g->grid[r][c] = WALL_SYMBOL;
             placed_walls++;
         }
@@ -109,35 +143,46 @@ void init_game(Game *g, int size, int mode) {
     g->size = size;
     g->mode = mode;
     g->game_over = 0;
-
     g->current_turn = 0;
 
-    g->players[0].id = 0;
-    g->players[0].symbol = PLAYER1_SYMBOL;
-    g->players[0].lives = 3;
-    g->players[0].intel_collected = 0;
-    g->players[0].active = 1;
-    g->players[0].is_human = 1;
+    // decide players
+    if (mode == MODE_SINGLE)
+        g->num_players = 1;
+    else if (mode == MODE_P2P || mode == MODE_P2E)
+        g->num_players = 2;
+    else
+        g->num_players = 3;
 
-    g->players[1].id = 1;
-    g->players[1].symbol = PLAYER2_SYMBOL;
-    g->players[1].lives = 3;
-    g->players[1].intel_collected = 0;
+    char symbols[] = {PLAYER1_SYMBOL, PLAYER2_SYMBOL, PLAYER3_SYMBOL};
 
-    if (mode == MODE_SINGLE) {
-        g->players[1].active = 0;
+    for (int i = 0; i < 3; i++) {
+        g->players[i].id = i;
+        g->players[i].symbol = symbols[i];
+        g->players[i].lives = 3;
+        g->players[i].intel_collected = 0;
+
+        if (i < g->num_players)
+            g->players[i].active = 1;
+        else
+            g->players[i].active = 0;
+
+        g->players[i].is_human = 1;
+    }
+
+    // ai setup
+    if (mode == MODE_P2E) {
         g->players[1].is_human = 0;
-    } else {
-        g->players[1].active = 1;
-        if (mode == MODE_P2E) g->players[1].is_human = 0;
-        else g->players[1].is_human = 1;
+    }
+    if (mode == MODE_3P_AI){
+        g->players[1].is_human = 0;
+        g->players[2].is_human = 0;
     }
 
     allocate_grid(g);
     place_items(g);
 
     char msg[50];
-    sprintf(msg, "Game Initialized (Mode %d)", mode);
+    sprintf(msg, "Game Init (mode %d, players %d)", mode, g->num_players);
     log_move(g, -1, '-', msg);
 }
 
@@ -149,13 +194,27 @@ void display_map(Game *g) {
     for (int i = 0; i < g->size; i++) {
         printf(" | ");
         for (int j = 0; j < g->size; j++) {
-            int p1_here = (i == g->players[0].row && j == g->players[0].col && g->players[0].active);
-            int p2_here = (g->mode != MODE_SINGLE && i == g->players[1].row && j == g->players[1].col && g->players[1].active);
 
-            if (p1_here && p2_here) printf("!  ");
-            else if (p1_here) printf("%c  ", g->players[0].symbol);
-            else if (p2_here) printf("%c  ", g->players[1].symbol);
-            else printf("%c  ", g->grid[i][j]);
+            int p_here[3] = {0};
+            int count_here = 0;
+            int last_seen = -1;
+
+            for (int p = 0; p < g->num_players; p++) {
+                if (g->players[p].active &&
+                    g->players[p].row == i &&
+                    g->players[p].col == j) {
+                    p_here[p] = 1;
+                    count_here++;
+                    last_seen = p;
+                }
+            }
+
+            if (count_here > 1)
+                printf("!  ");
+            else if (count_here == 1)
+                printf("%c  ", g->players[last_seen].symbol);
+            else
+                printf("%c  ", g->grid[i][j]);
         }
         printf("|\n");
     }
@@ -164,15 +223,21 @@ void display_map(Game *g) {
     for (int k = 0; k < g->size; k++) printf("---");
     printf("\n");
 
-    if (g->mode == MODE_SINGLE) {
-        printf("STATS | [Agent %c] Lives: %d | Intel: %d/%d\n",
-               g->players[0].symbol, g->players[0].lives,
-               g->players[0].intel_collected, g->total_intel);
-    } else {
-        printf("STATS | [P1 %c] Lives: %d Intel: %d | [P2 %c] Lives: %d Intel: %d\n",
-               g->players[0].symbol, g->players[0].lives, g->players[0].intel_collected,
-               g->players[1].symbol, g->players[1].lives, g->players[1].intel_collected);
+    // stats
+    printf("STATS:\n");
+    for (int i = 0; i < g->num_players; i++) {
+        if (g->players[i].active)
+            printf("[P%d %c] Lives:%d Intel:%d ",
+                   i + 1,
+                   g->players[i].symbol,
+                   g->players[i].lives,
+                   g->players[i].intel_collected);
+        else
+            printf("[P%d %c] ELIMINATED ", i + 1, g->players[i].symbol);
+
+        if (i < g->num_players - 1) printf("| ");
     }
+    printf("\n");
 }
 
 void log_move(Game *g, int player_idx, char move, const char *message) {
@@ -180,26 +245,26 @@ void log_move(Game *g, int player_idx, char move, const char *message) {
     if (!fp) return;
 
     if (player_idx != -1)
-        fprintf(fp, "Turn: Player %d | Move: %c | %s\n", player_idx + 1, move, message);
+        fprintf(fp, "Turn P%d | Move %c | %s\n", player_idx + 1, move, message);
     else
-        fprintf(fp, "System: %s\n", message);
+        fprintf(fp, "System | %s\n", message);
 
-    if (g->mode == MODE_SINGLE) {
-        fprintf(fp, "Stats: P1 Lives=%d Intel=%d\n",
-                g->players[0].lives, g->players[0].intel_collected);
-    } else {
-        fprintf(fp, "Stats: P1 Lives=%d Intel=%d | P2 Lives=%d Intel=%d\n",
-                g->players[0].lives, g->players[0].intel_collected,
-                g->players[1].lives, g->players[1].intel_collected);
+    fprintf(fp, "Stats: ");
+    for (int i = 0; i < g->num_players; i++) {
+        fprintf(fp, "P%d(L:%d I:%d) ",
+                i + 1,
+                g->players[i].lives,
+                g->players[i].intel_collected);
     }
-
-    fprintf(fp, "Grid Snapshot Saved.\n-----------------\n");
+    fprintf(fp, "\n-----------------\n");
     fclose(fp);
 }
 
 int is_valid_move(Game *g, int r, int c) {
-    if (r < 0 || r >= g->size || c < 0 || c >= g->size) return 0;
-    if (g->grid[r][c] == WALL_SYMBOL) return 0;
+    if (r < 0 || r >= g->size || c < 0 || c >= g->size)
+        return 0;
+    if (g->grid[r][c] == WALL_SYMBOL)
+        return 0;
     return 1;
 }
 
@@ -217,9 +282,9 @@ void process_move(Game *g, int player_idx, char direction) {
         case 'a': case 'A': new_c--; break;
         case 'd': case 'D': new_c++; break;
         default:
-            printf("Invalid Input! Player %d loses 1 life.\n", player_idx + 1);
+            printf("Invalid key! Player %d lost life\n", player_idx + 1);
             p->lives--;
-            snprintf(msg, 100, "Invalid Input");
+            snprintf(msg, 100, "Invalid input");
             check_game_status(g);
             log_move(g, player_idx, direction, msg);
             return;
@@ -234,34 +299,30 @@ void process_move(Game *g, int player_idx, char direction) {
         if (item == INTEL_SYMBOL) {
             p->intel_collected++;
             g->grid[new_r][new_c] = EMPTY_SYMBOL;
-            printf(">>> Player %d Found Intel!\n", player_idx + 1);
-            snprintf(msg, 100, "Collected Intel at (%d,%d)", new_r, new_c);
-
+            printf(">>> Player %d got intel\n", player_idx + 1);
+            snprintf(msg, 100, "Intel collected");
         } else if (item == LIFE_SYMBOL) {
             p->lives++;
             g->grid[new_r][new_c] = EMPTY_SYMBOL;
-            printf(">>> Player %d Found Extra Life!\n", player_idx + 1);
-            snprintf(msg, 100, "Collected Life at (%d,%d)", new_r, new_c);
-
+            printf(">>> Player %d got extra life\n", player_idx + 1);
+            snprintf(msg, 100, "Life collected");
         } else if (item == EXTRACT_SYMBOL) {
             if (p->intel_collected == g->total_intel) {
-                printf(">>> PLAYER %d EXTRACTED SUCCESSFULLY!\n", player_idx + 1);
-                g->game_over = (player_idx == 0) ? 1 : 2;
-                snprintf(msg, 100, "Extraction Successful (WIN)");
+                printf(">>> PLAYER %d ESCAPED SUCCESS\n", player_idx + 1);
+                g->game_over = player_idx + 1;
+                snprintf(msg, 100, "Extraction success");
             } else {
-                printf(">>> PLAYER %d FAILED EXTRACTION (Missing Intel)\n", player_idx + 1);
+                printf(">>> PLAYER %d extraction fail\n", player_idx + 1);
                 p->active = 0;
-                snprintf(msg, 100, "Extraction Failed (Eliminated)");
+                snprintf(msg, 100, "Extraction failed");
             }
-
         } else {
             snprintf(msg, 100, "Moved to (%d,%d)", new_r, new_c);
         }
-
     } else {
-        printf(">>> BLOCKED! Player %d lost a life.\n", player_idx + 1);
+        printf(">>> BLOCKED move! Life lost\n");
         p->lives--;
-        snprintf(msg, 100, "Blocked by Wall/Boundary");
+        snprintf(msg, 100, "Blocked by wall or edge");
     }
 
     check_game_status(g);
@@ -270,25 +331,28 @@ void process_move(Game *g, int player_idx, char direction) {
 
 void computer_move(Game *g, int player_idx) {
     char moves[] = {'w', 'a', 's', 'd'};
-    int attempts = 0;
-    char selected_move = 'w';
+    int tries = 0;
+    char selected = 'w';
 
-    while (attempts < 10) {
-        selected_move = moves[rand() % 4];
+    while (tries < 10) {
+        selected = moves[rand() % 4];
         Player *p = &g->players[player_idx];
-        int r = p->row, c = p->col;
+        int r = p->row;
+        int c = p->col;
 
-        if (selected_move == 'w') r--;
-        if (selected_move == 's') r++;
-        if (selected_move == 'a') c--;
-        if (selected_move == 'd') c++;
+        if (selected == 'w') r--;
+        if (selected == 's') r++;
+        if (selected == 'a') c--;
+        if (selected == 'd') c++;
 
-        if (is_valid_move(g, r, c)) break;
-        attempts++;
+        if (is_valid_move(g, r, c))
+            break;
+
+        tries++;
     }
 
-    printf("Computer plays: %c\n", selected_move);
-    process_move(g, player_idx, selected_move);
+    printf("Computer P%d move: %c\n", player_idx + 1, selected);
+    process_move(g, player_idx, selected);
 }
 
 void free_memory(Game *g) {
