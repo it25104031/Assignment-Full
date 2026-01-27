@@ -91,7 +91,7 @@ int main() {
             /* computer move (random valid) */
             printf("Thinking...\n");
             computer_move(&game, game.current_turn);
-            /* can pause here using getchar if want but not needed */
+          
         }
 
         /* next turn if game not finished */
